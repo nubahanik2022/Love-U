@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Tuki | Quiet Moments Together</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF6F0;
+    --mint-soft: #E2EAE3;
+    --sage: #7C9885;
+    --rose: #C25970;
+    --maroon: #4A1525;
+    --ink: #222924;
+    --card-bg: rgba(255, 255, 255, 0.82);
+    --border-soft: rgba(124, 152, 133, 0.22);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  
+  body {
+    background: radial-gradient(circle at 50% 0%, #E8F0E9 0%, var(--cream) 75%);
+    color: var(--ink);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  h1, h2, h3, .serif { 
+    font-family: 'Cormorant Garamond', serif; 
+  }
+
+  /* Nature Floating Leaves & Petals Background */
+  .petals {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .petal {
+    position: absolute;
+    top: -10%;
+    opacity: 0.5;
+    animation: fall linear infinite;
+    user-select: none;
+  }
+  @keyframes fall {
+    0% { transform: translateY(0) rotate(0deg) translateX(0); }
+    50% { transform: translateY(55vh) rotate(180deg) translateX(25px); }
+    100% { transform: translateY(115vh) rotate(360deg) translateX(-15px); }
+  }
+
+  /* Main Wrapper */
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 36px 20px 80px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Stage Container */
+  .stage {
+    width: 100%;
+    display: none;
+    animation: fadeInScale 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .stage.active { display: block; }
+  
+  @keyframes fadeInScale {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Step Progress Dots */
+  .steps {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    justify-content: center;
+  }
+  .step-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(74, 21, 37, 0.15);
+    transition: all 0.4s ease;
+  }
+  .step-dot.on {
+    background: var(--sage);
+    width: 24px;
+    border-radius: 12px;
+  }
+
+  /* Card Component */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 28px;
+    padding: 38px 30px;
+    box-shadow: 0 20px 45px -15px rgba(34, 41, 36, 0.08),
+                0 4px 16px -4px rgba(34, 41, 36, 0.03);
+    backdrop-filter: blur(14px);
+    text-align: center;
+  }
+
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 11px;
+    color: var(--sage);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  h1.title {
+    font-size: clamp(28px, 6vw, 40px);
+    color: var(--maroon);
+    margin: 0 0 12px;
+    line-height: 1.18;
+    font-weight: 600;
+  }
+
+  p.lede {
+    font-size: 15px;
+    color: #4A564E;
+    line-height: 1.7;
+    margin: 0 0 24px;
+  }
+
+  /* Buttons */
+  .btn {
+    border: none;
+    cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 14px 28px;
+    border-radius: 999px;
+    transition: all 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn:active { transform: scale(0.97); }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, var(--sage), var(--maroon));
+    color: #fff;
+    box-shadow: 0 10px 24px -6px rgba(74, 21, 37, 0.25);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 14px 28px -6px rgba(74, 21, 37, 0.35);
+    transform: translateY(-2px);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--maroon);
+    border: 1.5px solid rgba(74, 21, 37, 0.3);
+  }
+  .btn-ghost:hover {
+    background: rgba(74, 21, 37, 0.05);
+    border-color: var(--maroon);
+  }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+  .choice-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  /* Vibe Buttons */
+  .vibe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    margin: 20px 0;
+  }
+  .vibe-btn {
+    background: #fff;
+    border: 1.5px solid rgba(124, 152, 133, 0.25);
+    border-radius: 16px;
+    padding: 12px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .vibe-btn:hover { border-color: var(--sage); }
+  .vibe-btn.selected {
+    background: var(--mint-soft);
+    border-color: var(--sage);
+    color: var(--maroon);
+  }
+
+  /* Schedule List */
+  .schedule-scroll {
+    max-height: 310px;
+    overflow-y: auto;
+    padding-right: 6px;
+    margin: 20px 0;
+  }
+  .schedule-scroll::-webkit-scrollbar { width: 5px; }
+  .schedule-scroll::-webkit-scrollbar-thumb { background: var(--sage); border-radius: 10px; }
+
+  .day-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 15px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.75);
+    margin-bottom: 8px;
+    border: 1px solid rgba(124, 152, 133, 0.12);
+  }
+  .day-label { font-weight: 600; font-size: 14px; color: var(--maroon); min-width: 100px; text-align: left; }
+  
+  select {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 500;
+    font-size: 13px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(124, 152, 133, 0.3);
+    background: #fff;
+    color: var(--ink);
+    outline: none;
+    flex: 1;
+    max-width: 160px;
+  }
+
+  .helper-text {
+    font-size: 12px;
+    color: #6D7E73;
+    margin: -8px 0 16px;
+  }
+
+  /* Grid Selection (Food & Location) */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px;
+    margin: 20px 0;
+  }
+  .opt {
+    background: #fff;
+    border: 1.5px solid rgba(124, 152, 133, 0.2);
+    border-radius: 18px;
+    padding: 14px 8px;
+    cursor: pointer;
+    text-align: center;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--ink);
+    transition: all 0.2s ease;
+  }
+  .opt .emoji { font-size: 24px; display: block; margin-bottom: 6px; }
+  .opt:hover { border-color: var(--sage); transform: translateY(-2px); }
+  .opt.selected {
+    background: linear-gradient(135deg, var(--sage), var(--maroon));
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 8px 18px -6px rgba(74, 21, 37, 0.35);
+  }
+
+  /* Summary Box */
+  .summary {
+    text-align: left;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 18px;
+    padding: 20px;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 20px 0;
+    border: 1px solid rgba(124, 152, 133, 0.2);
+  }
+  .summary b { color: var(--maroon); }
+
+  .footer-note {
+    margin-top: 14px;
+    font-size: 12px;
+    color: #6D7E73;
+    text-align: center;
+    min-height: 18px;
+  }
+
+  .nature-icon { font-size: 34px; animation: gentleSway 3s ease-in-out infinite; margin-bottom: 6px; display: inline-block;}
+  @keyframes gentleSway {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="petals" id="petals"></div>
+
+<div class="wrap">
+
+  <div class="steps" id="steps"></div>
+
+  <!-- STAGE 0: COVER / FRESH INTRO -->
+  <section class="stage active" data-stage="0">
+    <div class="card">
+      <div class="nature-icon">🌿</div>
+      <div class="eyebrow">For Tuki</div>
+      <h1 class="title">Like a fresh breeze after a long afternoon.</h1>
+      <p class="lede">Before anything else—a quiet breath. I wanted to share something gentle with you, away from the hurry of the world. Just a simple thought of us, surrounded by fresh air, good food, and soft conversation.</p>
+      <button class="btn btn-primary" onclick="goTo(1)">Step inside →</button>
+    </div>
+  </section>
+
+  <!-- STAGE 1: THE QUESTION -->
+  <section class="stage" data-stage="1">
+    <div class="card">
+      <div class="eyebrow">An honest question</div>
+      <h1 class="title">Tuki, do you love me?</h1>
+      <p class="lede">Whatever you choose here, I'll respect it completely. This isn't a trick—I just want to know where things actually stand between us.</p>
+      <div class="choice-row">
+        <button class="btn btn-primary" onclick="chooseLove(true)">Yes, I do</button>
+        <button class="btn btn-ghost" onclick="chooseLove(false)">No, I'm not sure</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 2: DYNAMIC RESPONSE (YES / NO PATHWAYS) -->
+  <section class="stage" data-stage="2">
+    <div class="card" id="responseCard">
+      <!-- Dynamically populated based on Yes/No -->
+    </div>
+  </section>
+
+  <!-- STAGE 3: SCHEDULE -->
+  <section class="stage" data-stage="3">
+    <div class="card">
+      <div class="eyebrow">The next 14 days</div>
+      <h1 class="title" style="font-size: 28px;">When are you free?</h1>
+      <p class="lede">Pick a time for at least one day—the rest can stay blank.</p>
+      <div class="schedule-scroll" id="scheduleList"></div>
+      <p class="helper-text" id="scheduleHelper">Select at least one slot to continue.</p>
+      <button class="btn btn-primary" id="scheduleNextBtn" onclick="goTo(4)" disabled>Next: let's think about food →</button>
+    </div>
+  </section>
+
+  <!-- STAGE 4: FOOD -->
+  <section class="stage" data-stage="4">
+    <div class="card">
+      <div class="eyebrow">A little treat for you</div>
+      <h1 class="title" style="font-size: 28px;">What are you in the mood for?</h1>
+      <p class="lede">No matter what you're craving, I've got it covered. Pick whatever sounds best to you!</p>
+      <div class="grid" id="foodGrid"></div>
+      <button class="btn btn-primary" id="foodNextBtn" onclick="goTo(5)" disabled>Next: where to meet →</button>
+    </div>
+  </section>
+
+  <!-- STAGE 5: LOCATION -->
+  <section class="stage" data-stage="5">
+    <div class="card">
+      <div class="eyebrow">Somewhere in Chattogram</div>
+      <h1 class="title" style="font-size: 28px;">Where should we meet?</h1>
+      <p class="lede">Wherever's easiest for you to reach.</p>
+      <div class="grid" id="locGrid"></div>
+      <button class="btn btn-primary" id="locNextBtn" onclick="goTo(6)" disabled>Final step →</button>
+    </div>
+  </section>
+
+  <!-- STAGE 6: SUMMARY + SEND -->
+  <section class="stage" data-stage="6">
+    <div class="card">
+      <div class="eyebrow">Everything you chose</div>
+      <h1 class="title" style="font-size: 28px;">Just this last step, Tuki.</h1>
+      <p class="lede">Here's everything you picked for our day out. One tap and I'll know.</p>
+      <div class="summary" id="summaryBox"></div>
+      <div class="choice-row">
+        <button class="btn btn-primary" id="sendBtn" onclick="sendAnswers()">Send</button>
+        <button class="btn btn-ghost" onclick="copySummary()">Copy instead</button>
+      </div>
+      <p class="footer-note" id="statusNote"></p>
+      <p class="serif" style="margin-top: 24px; font-style: italic; color: var(--maroon); font-size: 15px;">"Whatever happens next—thank you for reading this far. That already means something."</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ---------- CONFIG ---------- */
+const FORM_ENDPOINT = "https://formspree.io/f/xaqrdrqj";
+const TOTAL_STAGES = 7;
+
+const answers = {
+  loveAnswer: '',
+  vibe: 'Easy Together Time',
+  schedule: {},
+  foods: [],
+  location: null
+};
+
+/* ---------- STEP DOTS ---------- */
+function renderSteps(current) {
+  const el = document.getElementById('steps');
+  el.innerHTML = '';
+  for(let i = 0; i < TOTAL_STAGES; i++) {
+    const d = document.createElement('div');
+    d.className = 'step-dot' + (i <= current ? ' on' : '');
+    el.appendChild(d);
+  }
+}
+
+let currentStage = 0;
+function goTo(n) {
+  document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+  document.querySelector(`.stage[data-stage="${n}"]`).classList.add('active');
+  currentStage = n;
+  renderSteps(n);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if(n === 3) buildSchedule();
+  if(n === 4) buildFood();
+  if(n === 5) buildLocations();
+  if(n === 6) buildSummary();
+}
+
+/* ---------- HANDLE YES / NO CHOICE ---------- */
+function chooseLove(isYes) {
+  const card = document.getElementById('responseCard');
+
+  if(isYes) {
+    answers.loveAnswer = "Yes";
+    card.innerHTML = `
+      <div class="nature-icon">✨</div>
+      <div class="eyebrow">A moment of pure relief</div>
+      <h1 class="title">My heart just skipped a beat.</h1>
+      <p class="lede">
+        I can’t even begin to describe the wave of happiness reading that brings me. It feels like the air just cleared up completely. Every version of "us" I picture still has you in it—laughing at something silly, stealing food off my plate, or taking a peaceful walk together. I can’t wait to make new memories with you.
+      </p>
+      <div style="font-size: 13px; font-weight: 700; color: var(--maroon); margin-bottom: 8px;">What kind of vibe sounds best for us?</div>
+      <div class="vibe-grid" id="vibeGrid">
+        <button class="vibe-btn" onclick="selectVibe(this, 'Quiet Coffee & Chat')">☕ Quiet Coffee & Chat</button>
+        <button class="vibe-btn" onclick="selectVibe(this, 'Late Afternoon Walk')">🍃 Afternoon Walk</button>
+        <button class="vibe-btn" onclick="selectVibe(this, 'Delicious Evening Feast')">🍛 Evening Feast</button>
+        <button class="vibe-btn" onclick="selectVibe(this, 'Just Easy Relaxed Time')">✨ Just Easy Time</button>
+      </div>
+      <button class="btn btn-primary" onclick="goTo(3)" style="margin-top: 18px;">Let's pick a day →</button>
+    `;
+  } else {
+    answers.loveAnswer = "No / Not sure";
+    card.innerHTML = `
+      <div class="nature-icon">🤍</div>
+      <div class="eyebrow">With all my respect</div>
+      <h1 class="title">I hear you, and I respect your heart.</h1>
+      <p class="lede">
+        Thank you for being completely honest with me—that takes genuine courage, and I value it more than anything. Please know this: my respect, care, and love for you will never fade, no matter what. There is zero pressure, ever.
+      </p>
+      <p class="lede" style="font-size:14px; color:#6D7E73; margin-bottom:18px;">
+        If you’d still like a quiet, comfortable time together as friends with no expectations, we can still plan a bite or coffee. If not, I’m just glad I got to share these thoughts with you.
+      </p>
+      <div class="choice-row">
+        <button class="btn btn-primary" onclick="goTo(3)">Let's catch up anyway →</button>
+      </div>
+    `;
+  }
+
+  goTo(2);
+}
+
+function selectVibe(btn, vibeText) {
+  document.querySelectorAll('.vibe-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  answers.vibe = vibeText;
+}
+
+/* ---------- SCHEDULE ---------- */
+function halfHourSlots() {
+  const slots = [];
+  for(let h = 6; h < 24; h++) {
+    for(let m = 0; m < 60; m += 30) {
+      const hour12 = ((h % 12) === 0) ? 12 : h % 12;
+      const ampm = h < 12 ? 'AM' : 'PM';
+      const mm = m === 0 ? '00' : '30';
+      slots.push(`${hour12}:${mm} ${ampm}`);
+    }
+  }
+  return slots;
+}
+
+function updateScheduleNextBtn() {
+  const hasAny = Object.keys(answers.schedule).length > 0;
+  document.getElementById('scheduleNextBtn').disabled = !hasAny;
+  document.getElementById('scheduleHelper').style.display = hasAny ? 'none' : 'block';
+}
+
+function buildSchedule() {
+  const list = document.getElementById('scheduleList');
+  if(list.dataset.built) { updateScheduleNextBtn(); return; }
+  list.dataset.built = "1";
+  
+  const slots = halfHourSlots();
+  const today = new Date();
+  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  for(let i = 0; i < 14; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() + i);
+    const dayName = dayNames[d.getDay()];
+    const label = `${dayName}, ${d.getDate()}/${d.getMonth() + 1}`;
+
+    const row = document.createElement('div');
+    row.className = 'day-row';
+    const labelEl = document.createElement('div');
+    labelEl.className = 'day-label';
+    labelEl.textContent = label;
+
+    const sel = document.createElement('select');
+    const optNone = document.createElement('option');
+    optNone.value = ''; 
+    optNone.textContent = 'Not free';
+    sel.appendChild(optNone);
+
+    slots.forEach(s => {
+      const o = document.createElement('option');
+      o.value = s; 
+      o.textContent = s;
+      sel.appendChild(o);
+    });
+
+    sel.addEventListener('change', () => {
+      if(sel.value) answers.schedule[label] = sel.value;
+      else delete answers.schedule[label];
+      updateScheduleNextBtn();
+    });
+
+    row.appendChild(labelEl);
+    row.appendChild(sel);
+    list.appendChild(row);
+  }
+  updateScheduleNextBtn();
+}
+
+/* ---------- FULL FOOD LIST ---------- */
+const FOODS = [
+  {name: 'Shawarma', emoji: '🌯'},
+  {name: 'Biryani', emoji: '🍛'},
+  {name: 'Kacchi', emoji: '🍖'},
+  {name: 'Tacos', emoji: '🌮'},
+  {name: 'Grilled Chicken', emoji: '🍗'},
+  {name: 'Meat Box', emoji: '🥩'},
+  {name: 'Burger', emoji: '🍔'},
+  {name: 'Pasta', emoji: '🍝'},
+  {name: 'Shake', emoji: '🥤'},
+  {name: 'Cold Coffee', emoji: '🧋'},
+  {name: 'Ice Cream', emoji: '🍦'}
+];
+
+function buildFood() {
+  const grid = document.getElementById('foodGrid');
+  if(grid.dataset.built) return;
+  grid.dataset.built = "1";
+  
+  FOODS.forEach(f => {
+    const el = document.createElement('div');
+    el.className = 'opt';
+    el.innerHTML = `<span class="emoji">${f.emoji}</span>${f.name}`;
+    el.onclick = () => {
+      el.classList.toggle('selected');
+      if(el.classList.contains('selected')) {
+        if(!answers.foods.includes(f.name)) answers.foods.push(f.name);
+      } else {
+        answers.foods = answers.foods.filter(name => name !== f.name);
+      }
+      document.getElementById('foodNextBtn').disabled = answers.foods.length === 0;
+    };
+    grid.appendChild(el);
+  });
+}
+
+/* ---------- FULL LOCATIONS LIST ---------- */
+const LOCATIONS = ['2 No Gate', 'Chawkbazar', 'Jamal Khan', 'Agrabad', 'Kazir Dewri', 'GEC', 'Prabartak'];
+
+function buildLocations() {
+  const grid = document.getElementById('locGrid');
+  if(grid.dataset.built) return;
+  grid.dataset.built = "1";
+
+  LOCATIONS.forEach(loc => {
+    const el = document.createElement('div');
+    el.className = 'opt';
+    el.innerHTML = `<span class="emoji">📍</span>${loc}`;
+    el.onclick = () => {
+      document.querySelectorAll('#locGrid .opt').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      answers.location = loc;
+      document.getElementById('locNextBtn').disabled = false;
+    };
+    grid.appendChild(el);
+  });
+}
+
+/* ---------- SUMMARY & SEND ---------- */
+function buildSummary() {
+  const box = document.getElementById('summaryBox');
+  const scheduleEntries = Object.entries(answers.schedule);
+  let scheduleHtml = scheduleEntries.length
+    ? scheduleEntries.map(([d, t]) => `${d} — <b>${t}</b>`).join('<br>')
+    : 'No specific times picked.';
+
+  box.innerHTML = `
+    <div><b>Answer:</b> ${answers.loveAnswer}</div>
+    <div style="margin-top:6px;"><b>Desired Vibe:</b> ${answers.vibe}</div>
+    <div style="margin-top:10px;"><b>Free Times:</b><br>${scheduleHtml}</div>
+    <div style="margin-top:10px;"><b>Food Choices:</b> ${answers.foods.length ? answers.foods.join(', ') : '—'}</div>
+    <div style="margin-top:6px;"><b>Meeting Spot:</b> ${answers.location || '—'}</div>
+  `;
+}
+
+function buildMessageText() {
+  const scheduleEntries = Object.entries(answers.schedule);
+  const scheduleText = scheduleEntries.length
+    ? scheduleEntries.map(([d, t]) => `${d}: ${t}`).join('\n')
+    : 'No time picked';
+
+  const foodText = answers.foods.length ? answers.foods.join(', ') : '-';
+  return `A message from Tuki:\n\nLove Question: ${answers.loveAnswer}\nDesired Vibe: ${answers.vibe}\n\nFree times:\n${scheduleText}\n\nFood: ${foodText}\nLocation: ${answers.location || '-'}`;
+}
+
+async function sendAnswers() {
+  const btn = document.getElementById('sendBtn');
+  const note = document.getElementById('statusNote');
+  const message = buildMessageText();
+
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+
+  try {
+    const res = await fetch(FORM_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, name: 'Tuki' })
+    });
+
+    if(res.ok) {
+      btn.textContent = 'Sent ❤️';
+      note.textContent = "Sent. He'll see it shortly.";
+    } else {
+      throw new Error();
+    }
+  } catch(e) {
+    btn.disabled = false;
+    btn.textContent = 'Send';
+    note.textContent = "Couldn't send directly—please try Copy instead.";
+  }
+}
+
+function copySummary() {
+  const text = buildMessageText();
+  navigator.clipboard.writeText(text).then(() => {
+    document.getElementById('statusNote').textContent = 'Copied—you can paste this anywhere for him.';
+  }).catch(() => {
+    document.getElementById('statusNote').textContent = 'Could not copy automatically—please select manually.';
+  });
+}
+
+/* ---------- NATURE FLOATING LEAVES ---------- */
+function initPetals() {
+  const container = document.getElementById('petals');
+  const symbols = ['🌿', '🌸', '🍃', '🤍', '🌷'];
+  const count = window.innerWidth < 600 ? 10 : 16;
+
+  for(let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (11 + Math.random() * 10) + 's';
+    p.style.animationDelay = (Math.random() * 8) + 's';
+    p.style.fontSize = (14 + Math.random() * 12) + 'px';
+    container.appendChild(p);
+  }
+}
+
+renderSteps(0);
+initPetals();
+</script>
+</body>
+</html>
